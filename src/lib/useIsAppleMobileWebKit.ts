@@ -18,12 +18,8 @@ function detectAppleMobileWebKit() {
 
 export { detectAppleMobileWebKit };
 
+const subscribe = () => () => {};
+
 export function useIsAppleMobileWebKit() {
-  const [isAppleMobileWebKit, setIsAppleMobileWebKit] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsAppleMobileWebKit(detectAppleMobileWebKit());
-  }, []);
-
-  return isAppleMobileWebKit;
+  return React.useSyncExternalStore(subscribe, detectAppleMobileWebKit, () => false);
 }

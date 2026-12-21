@@ -24,9 +24,14 @@ function normalizePath(path: string) {
   return path.replace(/\/+$/, "");
 }
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [scrolled, setScrolled] = React.useState(false);
+  const scrolled = React.useSyncExternalStore(subscribeToScroll, () => window.scrollY > 20, () => false);
   const [indicator, setIndicator] = React.useState({
     x: 0,
     y: 0,
@@ -59,10 +64,11 @@ export default function Navbar() {
     });
   }, [normalizedPathname]);
 
-  // Close menu on route change
-  React.useEffect(() => {
+  const [menuPath, setMenuPath] = React.useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setIsOpen(false);
-  }, [pathname]);
+  }
 
   // Lock body scroll when menu is open
   React.useEffect(() => {
@@ -75,17 +81,6 @@ export default function Navbar() {
       document.body.style.overflow = "";
     };
   }, [isOpen]);
-
-  React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  React.useEffect(() => {
-    setScrolled(window.scrollY > 20);
-  }, [pathname]);
 
   React.useLayoutEffect(() => {
     updateIndicator();

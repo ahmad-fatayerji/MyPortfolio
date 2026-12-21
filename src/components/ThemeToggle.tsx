@@ -5,14 +5,15 @@ import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { useIsAppleMobileWebKit } from "@/lib/useIsAppleMobileWebKit";
 
+const subscribe = () => () => {};
+
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = React.useSyncExternalStore(subscribe, () => true, () => false);
   const reloadTimeoutRef = React.useRef<number | null>(null);
   const isAppleMobileWebKit = useIsAppleMobileWebKit();
 
   React.useEffect(() => {
-    setMounted(true);
     return () => {
       if (reloadTimeoutRef.current) {
         window.clearTimeout(reloadTimeoutRef.current);
